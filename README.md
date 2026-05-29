@@ -92,7 +92,7 @@ Import these into your n8n instance:
 
 | File | Purpose |
 |---|---|
-| `n8n/document-validation-v2-workflow.json` | Identity document OCR via Gemini Vision |
+| `n8n/identity-verification-s3-native-dev.workflow.json` | Current identity document validation workflow |
 | `n8n/i9-document-verification.workflow.json` | I-9 document cross-list validation |
 | `n8n/instawork-w2-document-validation.workflow.json` | W-2 document validation |
 
