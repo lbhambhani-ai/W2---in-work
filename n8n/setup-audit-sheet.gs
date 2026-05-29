@@ -52,23 +52,23 @@ var COLUMNS = [
   ["Immigration Status",   200, "#FFEB9C"],
   ["Document Path",        200, "#FFEB9C"],
 
-  // Section: Google Drive — light purple
-  ["Drive File ID",        240, "#E2CFFF"],
-  ["Drive File URL",       300, "#E2CFFF"],
+  // Section: AWS S3 (upload-only) — light purple
+  ["S3 Object Key",        260, "#E2CFFF"],
+  ["S3 Object URL",        360, "#E2CFFF"],
 
   // Section: Analysis Output — light orange
   ["User Message",         360, "#FCE4D6"],
   ["Flags (JSON)",         300, "#FCE4D6"],
 
-  // Section: Identity Verification Summary — light teal
+  // Section: Document Validation Summary — light teal
   ["ID Final Status",      140, "#DDEBF7"],
   ["ID Attempt Count",     120, "#DDEBF7"],
-  ["ID Drive Links",       300, "#DDEBF7"],
+  ["ID S3 Object URLs",    320, "#DDEBF7"],
 
   // Section: I-9 Summary — light pink
   ["I-9 Final Status",     140, "#F4CCCC"],
   ["I-9 Attempt Count",    120, "#F4CCCC"],
-  ["I-9 Drive Links",      300, "#F4CCCC"],
+  ["I-9 S3 Object URLs",   320, "#F4CCCC"],
   ["I-9 Selected Docs",    300, "#F4CCCC"],
 
   // Section: Feedback — light lavender
@@ -149,8 +149,8 @@ function setupAuditLog() {
   // ── 9. Set default row height for data rows ───────────────────────────────
   sheet.setRowHeightsForced(2, sheet.getMaxRows() - 1, 24);
 
-  // ── 10. Make Drive File URL column show clickable links ───────────────────
-  // Column 20 = "Drive File URL" — format as plain text (links auto-detect)
+  // ── 10. Make S3 Object URL column show clickable links ───────────────────
+  // Column 20 = "S3 Object URL" — format as plain text (links auto-detect)
   sheet.getRange(2, 20, 1000, 1).setWrap(false);
 
   Logger.log('✅ Audit log sheet setup complete!');

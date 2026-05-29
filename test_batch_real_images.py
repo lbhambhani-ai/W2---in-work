@@ -1,5 +1,5 @@
 """
-Batch real-image integration test for the identity verification pipeline.
+Batch real-image integration test for the document validation pipeline.
 Runs 9 actual ID document photos through live EasyOCR — no hardcoded answers.
 """
 

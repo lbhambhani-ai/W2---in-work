@@ -1,5 +1,5 @@
 """
-Instawork W-2 Onboarding — Identity Verification Simulation
+Instawork W-2 Onboarding — Document Validation Simulation
 ============================================================
 Starts the Python OCR service on localhost:8001 and sends every
 real ID image through it, exactly as the Express backend would.
@@ -316,7 +316,7 @@ def render_result(idx: int, case: dict, result: dict, elapsed: float) -> tuple[b
 def main() -> None:
     print()
     print(b("=" * 70))
-    print(b("  Instawork W-2 Identity Verification  —  OCR Pipeline Simulation"))
+    print(b("  Instawork W-2 Document Validation  —  OCR Pipeline Simulation"))
     print(b("=" * 70))
     print(f"  Service  : {c(SERVICE_URL)}")
     print(f"  Documents: {len(CASES)} real card images")

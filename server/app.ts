@@ -165,7 +165,13 @@ export function createServer() {
       return;
     }
 
-    const n8nUrl = process.env.IDENTITY_VERIFICATION_SERVICE_URL || "https://instawork.app.n8n.cloud/webhook/identity/verify-document";
+    const n8nUrl =
+      process.env.DOCUMENT_VALIDATION_SERVICE_URL ||
+      process.env.IDENTITY_VERIFICATION_SERVICE_URL ||
+      "https://instawork.app.n8n.cloud/webhook/identity/verify-document";
+    const identityVerificationSecret =
+      process.env.DOCUMENT_VALIDATION_SERVICE_SECRET ||
+      process.env.IDENTITY_VERIFICATION_SERVICE_SECRET;
     const MAX_RETRIES = 3;
     let lastError: Error | null = null;
 
@@ -176,8 +182,8 @@ export function createServer() {
           method: "POST",
           headers: {
             "content-type": "application/json",
-            ...(process.env.IDENTITY_VERIFICATION_SERVICE_SECRET
-              ? { "x-instawork-identity-secret": process.env.IDENTITY_VERIFICATION_SERVICE_SECRET }
+            ...(identityVerificationSecret
+              ? { "x-instawork-identity-secret": identityVerificationSecret }
               : {})
           },
           body: JSON.stringify(input)
@@ -262,6 +268,10 @@ export function createServer() {
     }
 
     const n8nUrl = process.env.I9_VERIFICATION_URL || "https://instawork.app.n8n.cloud/webhook/i9/verify-document";
+    const i9VerificationSecret =
+      process.env.I9_VERIFICATION_SECRET ||
+      process.env.DOCUMENT_VALIDATION_SERVICE_SECRET ||
+      process.env.IDENTITY_VERIFICATION_SERVICE_SECRET;
     const MAX_RETRIES = 3;
     let lastError: Error | null = null;
 
@@ -271,7 +281,12 @@ export function createServer() {
         console.log(`[i9-n8n] expectedList=${(i9Context as Record<string, unknown>)?.expectedList} expectedDoc=${(i9Context as Record<string, unknown>)?.expectedDocLabel} status=${(i9Context as Record<string, unknown>)?.citizenshipStatus}`);
         const n8nResponse = await fetch(n8nUrl, {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: {
+            "content-type": "application/json",
+            ...(i9VerificationSecret
+              ? { "x-instawork-identity-secret": i9VerificationSecret }
+              : {})
+          },
           body: JSON.stringify({
             requestId: body.requestId,
             imageBase64: body.imageBase64,

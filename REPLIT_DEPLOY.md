@@ -45,11 +45,11 @@ The app needs these to connect to n8n for document verification.
 
 | Key | Value |
 |-----|-------|
-| `IDENTITY_VERIFICATION_SERVICE_URL` | `https://instawork.app.n8n.cloud/webhook/identity/verify-document` |
+| `DOCUMENT_VALIDATION_SERVICE_URL` | `https://instawork.app.n8n.cloud/webhook/identity/verify-document` |
 | `I9_VERIFICATION_URL` | `https://instawork.app.n8n.cloud/webhook/i9/verify-document` |
 | `AUDIT_LOG_WEBHOOK_URL` | `https://instawork.app.n8n.cloud/webhook/audit-log` |
 
-> **Note:** `IDENTITY_VERIFICATION_SERVICE_SECRET` is optional. Only add it if your n8n webhook requires a shared secret header.
+> **Note:** `DOCUMENT_VALIDATION_SERVICE_SECRET` is optional. Only add it if your n8n webhook requires a shared secret header.
 > `AUDIT_LOG_WEBHOOK_SECRET` is optional. Only add it if your audit-log n8n workflow checks the `x-instawork-audit-secret` header.
 
 For audit logging, import `n8n/audit-log-google-sheets.workflow.json` into n8n, then replace:
@@ -98,7 +98,7 @@ Share this URL with anyone who needs to test the simulation.
 - Run `npm install` in the Replit shell to reinstall dependencies.
 
 ### Document analysis returns errors / "Analysis failed"
-- Double-check that both Secrets (`IDENTITY_VERIFICATION_SERVICE_URL` and `I9_VERIFICATION_URL`) are set correctly in the Secrets panel.
+- Double-check that both Secrets (`DOCUMENT_VALIDATION_SERVICE_URL` and `I9_VERIFICATION_URL`) are set correctly in the Secrets panel.
 - Make sure the n8n workflows are **active** (not in test/paused mode) in your n8n dashboard.
 
 ### App works locally but not on Replit

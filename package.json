@@ -12,7 +12,8 @@
     "start": "tsx server/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "docs:decision-tree-pdf": "node scripts/generate-stakeholder-pdf.mjs"
   },
   "keywords": [],
   "author": "",

@@ -27,3 +27,9 @@ npm-debug.log*
 
 # OCR model cache (large binary files)
 .ocr-cache/
+
+# Playwright persistent browser profile (Chrome cache, massive binary blobs)
+exports/figma-playwright-profile/
+
+# macOS metadata
+._*

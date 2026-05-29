@@ -1,13 +1,13 @@
-# N8N Identity Verification Workflow Plan
+# N8N Document Validation Workflow Plan
 
 ## Goal
 
-Build an n8n workflow that uses the new ChatGPT vision prompt in `n8n/identity-verification-chatgpt-agent-prompt.txt` to verify uploaded identity documents.
+Build an n8n workflow that uses the new ChatGPT vision prompt in `n8n/document-validation-chatgpt-agent-prompt.txt` to verify uploaded identity documents.
 
 The workflow should replace or supplement the current local OCR flow:
 
 ```text
-App -> Express backend -> n8n webhook -> Google Drive upload -> ChatGPT vision agent -> normalized JSON -> Express/app
+App -> Express backend -> n8n webhook -> AWS S3 upload (upload-only IAM) -> ChatGPT vision agent -> normalized JSON -> Express/app
 ```
 
 The main responsibility of n8n is orchestration. ChatGPT performs the document analysis, and n8n validates inputs, prepares the image, calls the model, normalizes the response, and returns a predictable JSON object to the app.
@@ -56,7 +56,7 @@ Supported `documentSide` values:
 
 ### 1. Webhook Trigger
 
-Create a `POST` webhook endpoint for identity verification.
+Create a `POST` webhook endpoint for document validation.
 
 Suggested path:
 
@@ -86,7 +86,7 @@ If validation fails, return a structured error immediately:
   "success": false,
   "error": {
     "code": "INVALID_REQUEST",
-    "message": "Missing required identity verification fields."
+    "message": "Missing required document validation fields."
   },
   "analysis": null
 }
@@ -107,36 +107,49 @@ Implementation notes:
 {{ $json.requestId }}-{{ $json.selectedDocumentType }}-{{ $json.documentSide }}.png
 ```
 
-### 4. Upload Image To Google Drive
+### 4. Upload Image To AWS S3 (upload-only)
 
-Add a Google Drive upload node.
+Add an **AWS S3** node configured for the dev bucket. The IAM user has
+`s3:PutObject` + `s3:AbortMultipartUpload` only — any list/get/delete
+operation will be denied by policy.
+
+Node configuration:
+
+```text
+Operation:        Upload
+Bucket:           instawork-prod-ops-w2-i9-docs-dev
+File Name:        =identity/{{ $json.requestId }}/{{ $json.fileName }}
+Binary Property:  data
+Content-Type:     ={{ $json.mimeType }}
+Storage Class:    STANDARD
+```
+
+Credential (created in n8n's credential manager):
+
+```text
+Name:           AWS S3 W2-I9 Dev
+Region:         us-west-2
+Access Key ID:  secure dev IAM user value
+Secret Key:     secure dev IAM user value
+```
 
 Suggested node name:
 
 ```text
-Upload ID Image To Google Drive
+Upload ID Image To S3
 ```
 
-The new prompt already references this node name:
+After upload the workflow captures:
 
-```text
-{{ $('Upload ID Image To Google Drive').item.json.id || $('Upload ID Image To Google Drive').item.json.fileId }}
-```
-
-Keep that node name unless the prompt template is updated.
-
-Target folder: **Testing W2** (`1vn1OXPH2al136Us9th9LHR96nwIqHLQd`)
-
-Store:
-
-- Google Drive file ID
+- `s3FileKey`   (object key, e.g. `identity/<requestId>/<fileName>`)
+- `s3FileUrl`   (`https://<bucket>.s3.<region>.amazonaws.com/<key>`)
 - file name
 - MIME type
 - request ID
 
 ### 5. Prepare ChatGPT Prompt Input
 
-Add a `Set` or `Code` node that prepares the exact values used by `identity-verification-chatgpt-agent-prompt.txt`.
+Add a `Set` or `Code` node that prepares the exact values used by `document-validation-chatgpt-agent-prompt.txt`.
 
 Pass through:
 
@@ -144,11 +157,11 @@ Pass through:
 - `selectedDocumentType`
 - `documentSide`
 - `profile`
-- Google Drive file ID
+- `s3FileKey` / `s3FileUrl`
 
 The ChatGPT node should use:
 
-- System prompt from the `System Prompt` section of `identity-verification-chatgpt-agent-prompt.txt`
+- System prompt from the `System Prompt` section of `document-validation-chatgpt-agent-prompt.txt`
 - User prompt from the `User Prompt Template` section
 - The uploaded image as the vision input
 
@@ -197,7 +210,8 @@ Safe failure response:
   "success": false,
   "requestId": "original request id",
   "source": "n8n-chatgpt-vision",
-  "googleDriveFileId": "uploaded file id",
+  "s3FileKey": "identity/<requestId>/<fileName>",
+  "s3FileUrl": "https://instawork-prod-ops-w2-i9-docs-dev.s3.us-west-2.amazonaws.com/identity/<requestId>/<fileName>",
   "analysis": {
     "documentDetected": false,
     "booleanChecks": {
@@ -228,7 +242,8 @@ Return a stable wrapper around the ChatGPT analysis:
   "success": true,
   "requestId": "string",
   "source": "n8n-chatgpt-vision",
-  "googleDriveFileId": "string",
+  "s3FileKey": "string",
+  "s3FileUrl": "string",
   "userMessage": "string",
   "nextAction": "CONTINUE",
   "canContinue": true,
@@ -272,9 +287,9 @@ Do not show name or DOB mismatch messages when the model says the side is wrong 
 
 Before enabling the workflow:
 
-- Copy the prompt from `n8n/identity-verification-chatgpt-agent-prompt.txt` into the ChatGPT node.
+- Copy the prompt from `n8n/document-validation-chatgpt-agent-prompt.txt` into the ChatGPT node.
 - Keep the system prompt and user prompt separated if the n8n OpenAI node supports both.
-- Confirm the Google Drive node is named `Upload ID Image To Google Drive`.
+- Confirm the S3 upload node is named `Upload ID Image To S3` and bound to the `AWS S3 W2-I9 Dev` credential.
 - Confirm the image is attached to the model request, not only referenced as text.
 - Confirm the model response is configured for JSON output if the node supports response format settings.
 - Confirm the workflow returns the normalized wrapper to the webhook response.
@@ -329,7 +344,7 @@ For every test, confirm:
 ## Open Implementation Questions
 
 - Should the app send base64 directly to n8n, or should Express upload the image first and send n8n a file reference?
-- Should Google Drive files be retained permanently, deleted after verification, or moved to a retention folder?
+- Should S3 objects be retained permanently, lifecycle-expired after N days, or moved to a retention prefix? (The IAM user is upload-only so any cleanup happens out-of-band via lifecycle rules or a separate role.)
 - Should n8n call the app backend with results asynchronously, or should the webhook response remain synchronous?
 - Which model should be used for production latency and accuracy?
 - Should the app continue to use Python OCR as a fallback when the model response is invalid?
@@ -339,7 +354,7 @@ For every test, confirm:
 Start with a synchronous webhook flow:
 
 ```text
-Express -> n8n webhook -> Google Drive -> ChatGPT vision -> JSON validation -> webhook response -> Express
+Express -> n8n webhook -> AWS S3 (upload-only) -> ChatGPT vision -> JSON validation -> webhook response -> Express
 ```
 
 Keep Python OCR available as a fallback until the n8n workflow has been tested across all supported document types and failure scenarios.

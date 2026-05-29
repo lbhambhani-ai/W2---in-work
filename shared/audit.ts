@@ -11,6 +11,14 @@ export function googleDriveFileUrl(fileId: string | null | undefined): string | 
   return `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view`;
 }
 
+export function s3FileUrlFromKey(key: string | null | undefined): string | undefined {
+  if (!key) return undefined;
+  return `https://instawork-prod-ops-w2-i9-docs-dev.s3.us-west-2.amazonaws.com/${key
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/")}`;
+}
+
 export function summarizeAuditAttempts(attempts: AuditAttemptEvent[], flow: AuditAttemptEvent["flow"]): {
   finalStatus: AuditAttemptEvent["resultStatus"] | "not_started";
   attemptCount: number;
@@ -23,7 +31,7 @@ export function summarizeAuditAttempts(attempts: AuditAttemptEvent[], flow: Audi
     finalStatus: finalAttempt?.resultStatus ?? "not_started",
     attemptCount: flowAttempts.length,
     driveLinks: flowAttempts
-      .map((attempt) => attempt.googleDriveFileUrl)
+      .map((attempt) => attempt.googleDriveFileUrl ?? attempt.s3FileUrl)
       .filter((link): link is string => Boolean(link))
   };
 }
@@ -70,7 +78,7 @@ export function buildReminderIssues(attempts: AuditAttemptEvent[]): ReminderIssu
       add("document-type", {
         label: "Choose the exact document type",
         detail: "One attempt did not match the document option you selected.",
-        fix: "In the app, select the same document type that is physically in your hand."
+        fix: "Make sure the document you upload matches the type you selected."
       });
     }
 

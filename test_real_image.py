@@ -1,5 +1,5 @@
 """
-Real-image integration test for the identity verification pipeline.
+Real-image integration test for the document validation pipeline.
 
 Tests the uploaded Georgia Driver's License image using actual EasyOCR —
 no hardcoded answers, no mocked OCR. The pipeline must detect name, DOB,

@@ -182,6 +182,8 @@ export type IdentityVerificationAnalyzeResponse = {
   googleDriveFolderId?: string;
   googleDriveFileId?: string;
   googleDriveFileUrl?: string;
+  s3FileKey?: string;
+  s3FileUrl?: string;
   userMessage: string;
   analysis: IdentityVerificationAnalysis;
 };
@@ -214,6 +216,8 @@ export type AuditAttemptEvent = {
   profile?: AuditUserSnapshot;
   googleDriveFileId?: string;
   googleDriveFileUrl?: string;
+  s3FileKey?: string;
+  s3FileUrl?: string;
   fileName?: string;
   selectedList?: string;
   selectedDocumentId?: string;
